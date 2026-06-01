@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이승윤 | 10년 후의 나</title>
+  <meta name="description" content="ISTJ 건축공학도 이승윤의 10년 후 미래 모습을 담은 인터랙티브 맵" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060b17;
+      --surface: rgba(255,255,255,0.04);
+      --surface2: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.1);
+      --gold: #f5c842;
+      --gold2: #ffde7a;
+      --blue: #4da6ff;
+      --blue2: #00c8ff;
+      --purple: #a78bfa;
+      --purple2: #c4b5fd;
+      --teal: #2dd4bf;
+      --teal2: #5eead4;
+      --pink: #f472b6;
+      --red: #fb7185;
+      --green: #4ade80;
+      --text: #f0f4ff;
+      --muted: #8899bb;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ─── STARFIELD BACKGROUND ─── */
+    #stars-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── HERO SECTION ─── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(77,166,255,0.12) 0%, transparent 65%);
+      border-radius: 50%;
+      animation: pulse-glow 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { transform: translate(-50%,-50%) scale(1); opacity: 0.7; }
+      50% { transform: translate(-50%,-50%) scale(1.1); opacity: 1; }
+    }
+
+    .year-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: var(--blue2);
+      background: rgba(0,200,255,0.1);
+      border: 1px solid rgba(0,200,255,0.3);
+      padding: 6px 20px;
+      border-radius: 30px;
+      margin-bottom: 24px;
+      animation: fadeSlideDown 0.8s ease both;
+    }
+
+    .hero-avatar {
+      width: 130px; height: 130px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 60px;
+      margin-bottom: 28px;
+      position: relative;
+      box-shadow: 0 0 0 4px rgba(77,166,255,0.2), 0 0 40px rgba(77,166,255,0.3);
+      animation: fadeSlideDown 0.9s ease both 0.1s;
+    }
+
+    .hero-avatar::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: linear-gradient(135deg, var(--blue2), var(--purple)) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      animation: spin 6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hero-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(36px, 7vw, 72px);
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--blue2), var(--purple2), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      animation: fadeSlideDown 1s ease both 0.2s;
+    }
+
+    .hero-subtitle {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      animation: fadeSlideDown 1s ease both 0.3s;
+    }
+
+    .hero-subtitle span {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .hero-desc {
+      font-size: 15px;
+      color: var(--muted);
+      margin-top: 4px;
+      animation: fadeSlideDown 1s ease both 0.4s;
+    }
+
+    .hero-tags {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: center;
+      margin-top: 28px;
+      animation: fadeSlideDown 1s ease both 0.5s;
+    }
+
+    .tag {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 6px 16px;
+      font-size: 13px;
+      transition: all 0.3s;
+    }
+    .tag:hover {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.3);
+      transform: translateY(-2px);
+    }
+    .tag-icon { font-size: 16px; }
+
+    .scroll-hint {
+      margin-top: 50px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 2px;
+      animation: fadeSlideDown 1s ease both 0.8s;
+    }
+    .scroll-arrow {
+      width: 24px; height: 24px;
+      border-right: 2px solid var(--blue2);
+      border-bottom: 2px solid var(--blue2);
+      transform: rotate(45deg);
+      animation: bounce 1.5s ease infinite;
+    }
+    @keyframes bounce {
+      0%,100% { transform: rotate(45deg) translateY(0); }
+      50% { transform: rotate(45deg) translateY(6px); }
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── TIMELINE SECTION ─── */
+    .section {
+      position: relative;
+      z-index: 1;
+      padding: 80px 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: var(--blue2);
+      margin-bottom: 12px;
+    }
+    .section-heading {
+      text-align: center;
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 700;
+      margin-bottom: 60px;
+    }
+    .section-heading span {
+      background: linear-gradient(90deg, var(--blue2), var(--purple2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ─── TIMELINE ─── */
+    .timeline {
+      position: relative;
+      padding-left: 40px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 12px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--blue2), var(--purple), transparent);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 40px;
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: all 0.6s ease;
+    }
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -34px; top: 16px;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--blue2);
+      box-shadow: 0 0 12px var(--blue2);
+      border: 2px solid var(--bg);
+    }
+
+    .timeline-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .timeline-card:hover {
+      background: var(--surface2);
+      border-color: rgba(77,166,255,0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(77,166,255,0.1);
+    }
+
+    .tl-year {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      color: var(--blue2);
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+    .tl-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .tl-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ─── MIND MAP GRID ─── */
+    .map-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .center-node {
+      background: linear-gradient(135deg, rgba(77,166,255,0.2), rgba(167,139,250,0.2));
+      border: 2px solid rgba(77,166,255,0.5);
+      border-radius: 24px;
+      padding: 30px 50px;
+      text-align: center;
+      position: relative;
+    }
+    .center-node::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, var(--blue2), var(--purple));
+      z-index: -1;
+      opacity: 0.3;
+      animation: border-anim 3s ease infinite;
+    }
+    @keyframes border-anim {
+      0%,100% { opacity: 0.3; }
+      50% { opacity: 0.6; }
+    }
+
+    .center-node h2 {
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .center-node p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      width: 100%;
+    }
+
+    .map-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      opacity: 0;
+      transform: translateY(30px);
+      cursor: default;
+    }
+    .map-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .map-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .map-card.blue { border-color: rgba(77,166,255,0.3); }
+    .map-card.blue:hover { border-color: rgba(77,166,255,0.6); box-shadow: 0 20px 60px rgba(77,166,255,0.15); }
+    .map-card.purple { border-color: rgba(167,139,250,0.3); }
+    .map-card.purple:hover { border-color: rgba(167,139,250,0.6); box-shadow: 0 20px 60px rgba(167,139,250,0.15); }
+    .map-card.gold { border-color: rgba(245,200,66,0.3); }
+    .map-card.gold:hover { border-color: rgba(245,200,66,0.6); box-shadow: 0 20px 60px rgba(245,200,66,0.15); }
+    .map-card.teal { border-color: rgba(45,212,191,0.3); }
+    .map-card.teal:hover { border-color: rgba(45,212,191,0.6); box-shadow: 0 20px 60px rgba(45,212,191,0.15); }
+    .map-card.pink { border-color: rgba(244,114,182,0.3); }
+    .map-card.pink:hover { border-color: rgba(244,114,182,0.6); box-shadow: 0 20px 60px rgba(244,114,182,0.15); }
+
+    .card-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+    .blue .card-icon { background: rgba(77,166,255,0.15); }
+    .purple .card-icon { background: rgba(167,139,250,0.15); }
+    .gold .card-icon { background: rgba(245,200,66,0.15); }
+    .teal .card-icon { background: rgba(45,212,191,0.15); }
+    .pink .card-icon { background: rgba(244,114,182,0.15); }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .blue .card-title { color: var(--blue2); }
+    .purple .card-title { color: var(--purple2); }
+    .gold .card-title { color: var(--gold); }
+    .teal .card-title { color: var(--teal2); }
+    .pink .card-title { color: var(--pink); }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .card-chips {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 14px;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    .blue .chip { background: rgba(77,166,255,0.15); color: var(--blue2); }
+    .purple .chip { background: rgba(167,139,250,0.15); color: var(--purple2); }
+    .gold .chip { background: rgba(245,200,66,0.15); color: var(--gold); }
+    .teal .chip { background: rgba(45,212,191,0.15); color: var(--teal2); }
+    .pink .chip { background: rgba(244,114,182,0.15); color: var(--pink); }
+
+    /* ─── STATS BAR ─── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .stat-card:hover {
+      background: var(--surface2);
+      transform: translateY(-4px);
+    }
+    .stat-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--blue2), var(--purple2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ─── MBTI SECTION ─── */
+    .mbti-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .mbti-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+    .mbti-card:hover {
+      background: var(--surface2);
+      border-color: rgba(167,139,250,0.4);
+      transform: translateY(-4px);
+    }
+    .mbti-letter {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 40px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--purple), var(--blue2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .mbti-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--purple2);
+      margin: 4px 0;
+    }
+    .mbti-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ─── PROGRESS BAR ─── */
+    .skill-list { display: flex; flex-direction: column; gap: 18px; }
+    .skill-row { display: flex; flex-direction: column; gap: 6px; }
+    .skill-info { display: flex; justify-content: space-between; font-size: 13px; }
+    .skill-name { font-weight: 600; }
+    .skill-pct { color: var(--muted); }
+    .skill-bar-bg {
+      height: 8px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .skill-bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      width: 0%;
+      transition: width 1.2s cubic-bezier(0.2, 1, 0.3, 1);
+    }
+
+    /* ─── QUOTE ─── */
+    .quote-box {
+      background: linear-gradient(135deg, rgba(77,166,255,0.08), rgba(167,139,250,0.08));
+      border: 1px solid rgba(77,166,255,0.2);
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .quote-box::before {
+      content: '"';
+      position: absolute;
+      top: -20px; left: 20px;
+      font-size: 160px;
+      color: rgba(77,166,255,0.08);
+      font-family: serif;
+      line-height: 1;
+    }
+    .quote-text {
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-weight: 500;
+      line-height: 1.7;
+      position: relative;
+      z-index: 1;
+    }
+    .quote-text .highlight {
+      background: linear-gradient(90deg, var(--blue2), var(--purple2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+    }
+    .quote-author {
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+    footer span {
+      color: var(--blue2);
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 0 auto;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 600px) {
+      .timeline { padding-left: 28px; }
+      .timeline-card { padding: 18px; }
+      .quote-box { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Stars canvas -->
+<canvas id="stars-canvas"></canvas>
+
+<!-- ─────────── HERO ─────────── -->
+<section class="hero">
+  <div class="year-badge">2036 · 10년 후의 이승윤</div>
+
+  <div class="hero-avatar">🏗️</div>
+
+  <h1 class="hero-name">이 승 윤</h1>
+  <p class="hero-subtitle">건축공학 <span>전문가</span> · 29세</p>
+  <p class="hero-desc">ISTJ · 꼼꼼함과 분석력으로 세상을 설계하는 사람</p>
+
+  <div class="hero-tags">
+    <div class="tag"><span class="tag-icon">🏛️</span> 건축공학 졸업</div>
+    <div class="tag"><span class="tag-icon">🧠</span> ISTJ</div>
+    <div class="tag"><span class="tag-icon">🎮</span> 롤토체스 마스터</div>
+    <div class="tag"><span class="tag-icon">⭐</span> 붕괴: 스타레일</div>
+    <div class="tag"><span class="tag-icon">📐</span> 현직 건축 엔지니어</div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>스크롤하여 미래 탐험</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─────────── TIMELINE ─────────── -->
+<section class="section">
+  <p class="section-title">JOURNEY · 여정</p>
+  <h2 class="section-heading">2026 → <span>2036</span> 타임라인</h2>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background: var(--gold); box-shadow: 0 0 12px var(--gold);"></div>
+      <div class="timeline-card">
+        <div class="tl-year">2026 · 현재</div>
+        <div class="tl-title">🎓 고3 이승윤 — 도전의 시작</div>
+        <div class="tl-desc">건축공학과를 꿈꾸며 수능을 준비하는 중. 집에서는 롤토체스와 붕괴: 스타레일로 전략적 사고력을 키우고 있다. ISTJ 특유의 꼼꼼함으로 계획을 세우고 실행하는 것을 즐긴다.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card">
+        <div class="tl-year">2027 ~ 2031</div>
+        <div class="tl-title">🏫 건축공학과 대학 생활</div>
+        <div class="tl-desc">건축공학과에 입학. 구조역학, 건설재료학, CAD/BIM 등을 배우며 탄탄한 기초를 쌓는다. 설계 공모전에 참여하거나 건축 현장 실습을 통해 실무 감각을 익힌다. 게임으로 길러온 전략적 사고가 프로젝트 관리에도 빛을 발한다.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background: var(--teal); box-shadow: 0 0 12px var(--teal);"></div>
+      <div class="timeline-card">
+        <div class="tl-year">2031 ~ 2032</div>
+        <div class="tl-title">⚙️ 인턴십 & 첫 실무 경험</div>
+        <div class="tl-desc">건설회사 또는 건축설계사무소에서 인턴으로 근무. 실제 현장에서 도면을 검토하고, 시공 과정을 눈으로 익힌다. BIM(빌딩정보모델링) 소프트웨어를 능숙하게 다루게 되고, 본격적인 커리어의 첫 발을 내딛는다.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background: var(--purple); box-shadow: 0 0 12px var(--purple);"></div>
+      <div class="timeline-card">
+        <div class="tl-year">2032 ~ 2034</div>
+        <div class="tl-title">📜 자격증 취득 & 전문성 강화</div>
+        <div class="tl-desc">건축기사 자격증을 취득하고, 건설기술인으로 등록. 구조 계산, 공정 관리, 안전 관리 등에서 전문성을 쌓아간다. ISTJ답게 매뉴얼을 철저히 준수하며 신뢰받는 엔지니어로 성장한다.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background: var(--green); box-shadow: 0 0 12px var(--green);"></div>
+      <div class="timeline-card">
+        <div class="tl-year">2036 · 10년 후 🎉</div>
+        <div class="tl-title">🏗️ 건축공학 전문가 이승윤</div>
+        <div class="tl-desc">건설사 또는 구조설계 전문 회사에서 핵심 엔지니어로 활약. 설계부터 시공까지 프로젝트를 총괄하는 역할을 맡고 있으며, 동료들에게 신뢰받는 전문가로 자리잡았다. 퇴근 후에는 여전히 롤토체스와 붕괴: 스타레일을 즐기며 재충전한다.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─────────── STATS ─────────── -->
+<section class="section">
+  <p class="section-title">STATS · 10년 후 현황</p>
+  <h2 class="section-heading"><span>2036년</span> 이승윤의 스탯</h2>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val">29</div>
+      <div class="stat-label">살 · 나이</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">4+</div>
+      <div class="stat-label">년 · 실무 경력</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">2+</div>
+      <div class="stat-label">개 · 전문 자격증</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">∞</div>
+      <div class="stat-label">게임 사랑</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">100</div>
+      <div class="stat-label">% · ISTJ 유지</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─────────── MIND MAP CARDS ─────────── -->
+<section class="section">
+  <p class="section-title">MAP · 미래 지도</p>
+  <h2 class="section-heading">10년 후 <span>나의 모습</span></h2>
+
+  <div class="map-center">
+    <div class="center-node">
+      <h2>🏗️ 이승윤 (2036)</h2>
+      <p>건축공학 엔지니어 · 29세 · ISTJ</p>
+    </div>
+
+    <div class="cards-grid">
+
+      <div class="map-card blue">
+        <div class="card-icon">🏢</div>
+        <div class="card-title">커리어 &amp; 직업</div>
+        <div class="card-desc">
+          건설회사 또는 건축구조 설계사무소의 핵심 엔지니어.<br/>
+          건축 현장 관리, BIM 모델링, 구조 계산을 담당하며 신뢰받는 팀원으로 활동 중이다.
+        </div>
+        <div class="card-chips">
+          <span class="chip">건축기사</span>
+          <span class="chip">BIM 전문가</span>
+          <span class="chip">현장 관리</span>
+        </div>
+      </div>
+
+      <div class="map-card purple">
+        <div class="card-icon">🧠</div>
+        <div class="card-title">ISTJ 강점 발휘</div>
+        <div class="card-desc">
+          꼼꼼한 계획 수립, 철저한 규정 준수, 책임감.<br/>
+          건축이라는 분야에서 ISTJ의 특성이 가장 빛나는 직업을 선택했다. 약속은 반드시 지킨다.
+        </div>
+        <div class="card-chips">
+          <span class="chip">신뢰</span>
+          <span class="chip">책임감</span>
+          <span class="chip">분석력</span>
+          <span class="chip">계획성</span>
+        </div>
+      </div>
+
+      <div class="map-card gold">
+        <div class="card-icon">🎮</div>
+        <div class="card-title">취미 · 게임</div>
+        <div class="card-desc">
+          여전히 롤토체스(TFT)와 붕괴: 스타레일을 즐긴다.<br/>
+          TFT에서 기른 메타 분석력은 업무의 공정 최적화에도 영향을 미쳤다. 게임은 최고의 재충전이다.
+        </div>
+        <div class="card-chips">
+          <span class="chip">롤토체스</span>
+          <span class="chip">붕괴: 스타레일</span>
+          <span class="chip">전략가</span>
+        </div>
+      </div>
+
+      <div class="map-card teal">
+        <div class="card-icon">📚</div>
+        <div class="card-title">학습 &amp; 성장</div>
+        <div class="card-desc">
+          건축공학 학사 학위 보유.<br/>
+          자기 개발을 멈추지 않으며 새로운 스마트 건설 기술(AR 시공, AI 구조 계산)도 공부 중이다.
+        </div>
+        <div class="card-chips">
+          <span class="chip">건축공학 학사</span>
+          <span class="chip">스마트건설</span>
+          <span class="chip">평생학습</span>
+        </div>
+      </div>
+
+      <div class="map-card pink">
+        <div class="card-icon">🌱</div>
+        <div class="card-title">라이프스타일</div>
+        <div class="card-desc">
+          규칙적인 생활 패턴을 유지하는 ISTJ 스타일.<br/>
+          업무는 철저하게, 퇴근 후엔 게임과 휴식. 나만의 루틴 안에서 최고의 컨디션을 유지한다.
+        </div>
+        <div class="card-chips">
+          <span class="chip">루틴 마스터</span>
+          <span class="chip">워라밸</span>
+          <span class="chip">독립적</span>
+        </div>
+      </div>
+
+      <div class="map-card blue">
+        <div class="card-icon">🔮</div>
+        <div class="card-title">미래 목표</div>
+        <div class="card-desc">
+          10년 후에도 더 나아간다.<br/>
+          건축사 자격증 취득이나 자신만의 구조설계 사무소 개설을 꿈꾼다. 도전은 계속된다.
+        </div>
+        <div class="card-chips">
+          <span class="chip">건축사 도전</span>
+          <span class="chip">창업</span>
+          <span class="chip">전문가</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─────────── SKILLS ─────────── -->
+<section class="section">
+  <p class="section-title">SKILLS · 능력치</p>
+  <h2 class="section-heading">10년 후 <span>역량 레벨</span></h2>
+
+  <div class="skill-list" id="skills">
+    <div class="skill-row" data-pct="92">
+      <div class="skill-info">
+        <span class="skill-name">🏗️ 구조 설계 &amp; 해석</span>
+        <span class="skill-pct">92%</span>
+      </div>
+      <div class="skill-bar-bg">
+        <div class="skill-bar-fill" style="background: linear-gradient(90deg, var(--blue), var(--blue2));"></div>
+      </div>
+    </div>
+    <div class="skill-row" data-pct="88">
+      <div class="skill-info">
+        <span class="skill-name">💻 BIM / CAD 활용</span>
+        <span class="skill-pct">88%</span>
+      </div>
+      <div class="skill-bar-bg">
+        <div class="skill-bar-fill" style="background: linear-gradient(90deg, var(--purple), var(--purple2));"></div>
+      </div>
+    </div>
+    <div class="skill-row" data-pct="95">
+      <div class="skill-info">
+        <span class="skill-name">📋 프로젝트 관리 &amp; 계획</span>
+        <span class="skill-pct">95%</span>
+      </div>
+      <div class="skill-bar-bg">
+        <div class="skill-bar-fill" style="background: linear-gradient(90deg, var(--gold), var(--gold2));"></div>
+      </div>
+    </div>
+    <div class="skill-row" data-pct="85">
+      <div class="skill-info">
+        <span class="skill-name">🔧 현장 시공 관리</span>
+        <span class="skill-pct">85%</span>
+      </div>
+      <div class="skill-bar-bg">
+        <div class="skill-bar-fill" style="background: linear-gradient(90deg, var(--teal), var(--teal2));"></div>
+      </div>
+    </div>
+    <div class="skill-row" data-pct="99">
+      <div class="skill-info">
+        <span class="skill-name">🎮 전략적 사고 (게임 출신)</span>
+        <span class="skill-pct">99%</span>
+      </div>
+      <div class="skill-bar-bg">
+        <div class="skill-bar-fill" style="background: linear-gradient(90deg, var(--pink), var(--red));"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─────────── MBTI ─────────── -->
+<section class="section">
+  <p class="section-title">MBTI · 성격</p>
+  <h2 class="section-heading"><span>ISTJ</span> — 신뢰받는 건축가</h2>
+
+  <div class="mbti-grid">
+    <div class="mbti-card">
+      <div class="mbti-letter">I</div>
+      <div class="mbti-name">Introverted · 내향형</div>
+      <div class="mbti-desc">혼자만의 시간에서 에너지를 얻는다. 퇴근 후 혼자 게임하며 재충전하는 스타일. 깊이 있는 집중력을 발휘한다.</div>
+    </div>
+    <div class="mbti-card">
+      <div class="mbti-letter">S</div>
+      <div class="mbti-name">Sensing · 감각형</div>
+      <div class="mbti-desc">눈에 보이는 사실과 데이터를 중시한다. 건축 현장에서 수치와 도면을 정확하게 해석하는 능력이 뛰어나다.</div>
+    </div>
+    <div class="mbti-card">
+      <div class="mbti-letter">T</div>
+      <div class="mbti-name">Thinking · 사고형</div>
+      <div class="mbti-desc">감정보다 논리와 분석을 우선한다. 구조 계산이나 프로젝트 리스크 분석 시 냉철한 판단력을 발휘한다.</div>
+    </div>
+    <div class="mbti-card">
+      <div class="mbti-letter">J</div>
+      <div class="mbti-name">Judging · 판단형</div>
+      <div class="mbti-desc">계획을 세우고 마감기한을 지키는 것이 자연스럽다. 건설 공정 관리에서 ISTJ의 J는 최고의 강점이 된다.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─────────── QUOTE ─────────── -->
+<section class="section">
+  <div class="quote-box">
+    <p class="quote-text">
+      나는 <span class="highlight">이승윤</span>, 2036년에 29살이 되었다.<br/>
+      건축공학을 배운 4년이 있었고, 현장에서 배운 4년이 있었다.<br/>
+      설계도 위의 선 하나하나처럼 나의 하루들이 쌓여<br/>
+      <span class="highlight">지금의 나를 건축했다.</span><br/>
+      그리고 오늘 밤도, 롤토체스 한 판은 빠질 수 없지.
+    </p>
+    <p class="quote-author">— 10년 후의 이승윤, 2036년 어느 날 퇴근 후</p>
+  </div>
+</section>
+
+<!-- ─────────── FOOTER ─────────── -->
+<footer>
+  <p>🏗️ <span>이승윤</span>의 10년 후 미래 지도 · 2026 → 2036</p>
+  <p style="margin-top:8px; font-size:11px;">고3 · 건축공학과 · ISTJ · 롤토체스 · 붕괴: 스타레일</p>
+</footer>
+
+<script>
+  /* ─── STAR FIELD ─── */
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 200; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.3,
+        a: Math.random(),
+        da: (Math.random() - 0.5) * 0.008,
+        speed: Math.random() * 0.15 + 0.03,
+      });
+    }
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.a += s.da;
+      if (s.a < 0.1) s.da = Math.abs(s.da);
+      if (s.a > 1)   s.da = -Math.abs(s.da);
+      s.y += s.speed;
+      if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(180, 210, 255, ${s.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+
+  resize();
+  initStars();
+  drawStars();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+
+  /* ─── SCROLL REVEAL ─── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.timeline-item, .map-card').forEach(el => observer.observe(el));
+
+  /* ─── SKILL BARS ─── */
+  const skillObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.skill-row').forEach(row => {
+          const pct = row.dataset.pct;
+          const bar = row.querySelector('.skill-bar-fill');
+          setTimeout(() => { bar.style.width = pct + '%'; }, 200);
+        });
+        skillObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  const skillSection = document.getElementById('skills');
+  if (skillSection) skillObserver.observe(skillSection);
+</script>
+</body>
+</html>
